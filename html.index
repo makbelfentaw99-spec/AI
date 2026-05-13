@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI World — by Makbel Fentaw Eshetu</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #00f5ff;
+    --neon2: #7c3aed;
+    --neon3: #f0abfc;
+    --bg: #020812;
+    --bg2: #050f1e;
+    --card: #0a1628;
+    --border: #1a3a5c;
+    --text: #e2f0ff;
+    --muted: #6b8db5;
+    --accent: #00f5ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARFIELD */
+  #stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, #0a1628 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, #050d1f 0%, transparent 60%),
+                var(--bg);
+  }
+  #stars canvas { position: absolute; top: 0; left: 0; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    background: rgba(2, 8, 18, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0, 245, 255, 0.15);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--neon);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    letter-spacing: 2px;
+  }
+  .nav-links { display: flex; gap: 0.5rem; }
+  .nav-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 8px 20px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    color: var(--neon);
+    border-color: rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.05);
+    text-shadow: 0 0 10px rgba(0,245,255,0.4);
+  }
+
+  /* PAGES */
+  .page {
+    display: none;
+    min-height: 100vh;
+    padding-top: 64px;
+    position: relative;
+    z-index: 1;
+    animation: fadeInPage 0.6s ease;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeInPage {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===================== HOME PAGE ===================== */
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 64px);
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #00f5ff, #7c3aed, #f0abfc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    background-size: 200% auto;
+  }
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+
+  .hero-sub {
+    font-size: 1.3rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 3rem;
+    line-height: 1.7;
+  }
+
+  /* ROBOT SVG */
+  .robot-container {
+    position: relative;
+    width: 200px;
+    height: 280px;
+    margin: 2rem auto;
+  }
+
+  .robot-svg {
+    width: 200px;
+    animation: robotFloat 3s ease-in-out infinite;
+  }
+  @keyframes robotFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+  }
+
+  .robot-glow {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 20px;
+    background: radial-gradient(ellipse, rgba(0,245,255,0.4) 0%, transparent 70%);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.5; width: 120px; }
+    50% { opacity: 1; width: 160px; }
+  }
+
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2rem; }
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #00f5ff20, #7c3aed30);
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    text-shadow: 0 0 10px rgba(0,245,255,0.5);
+    box-shadow: 0 0 20px rgba(0,245,255,0.1);
+  }
+  .btn-primary:hover {
+    background: rgba(0,245,255,0.15);
+    box-shadow: 0 0 30px rgba(0,245,255,0.3);
+    transform: translateY(-2px);
+  }
+  .btn-secondary {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 14px 32px;
+    background: transparent;
+    border: 1px solid rgba(124,58,237,0.5);
+    color: var(--neon3);
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    background: rgba(124,58,237,0.15);
+    border-color: var(--neon2);
+    transform: translateY(-2px);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 2rem;
+    margin-top: 4rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 1.5rem 2rem;
+    border: 1px solid rgba(0,245,255,0.1);
+    border-radius: 8px;
+    background: rgba(0,245,255,0.03);
+    min-width: 140px;
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--neon);
+    display: block;
+  }
+  .stat-label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    background: rgba(0,245,255,0.04);
+    border-top: 1px solid rgba(0,245,255,0.1);
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+    padding: 12px 0;
+    margin-top: 3rem;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--neon);
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  /* ===================== ABOUT PAGE ===================== */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--neon);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 20px rgba(0,245,255,0.3);
+  }
+  .section-line {
+    width: 80px; height: 2px;
+    background: linear-gradient(90deg, var(--neon), transparent);
+    margin-bottom: 2.5rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .about-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .about-card:hover { border-color: rgba(0,245,255,0.3); transform: translateY(-4px); }
+  .about-card:hover::before { opacity: 1; }
+  .about-card-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .about-card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--neon);
+    margin-bottom: 0.5rem;
+  }
+  .about-card-text { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+  .timeline {
+    margin-top: 3rem;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--neon), var(--neon2), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1.5rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -1.85rem; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+  }
+  .timeline-year {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem; color: var(--neon); opacity: 0.7;
+    margin-bottom: 2px;
+  }
+  .timeline-event { font-size: 1rem; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .timeline-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  /* Developer card */
+  .dev-card {
+    background: linear-gradient(135deg, rgba(0,245,255,0.05), rgba(124,58,237,0.05));
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-top: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .dev-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem; font-weight: 900;
+    color: var(--bg); flex-shrink: 0;
+  }
+  .dev-info h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem; color: var(--neon); margin-bottom: 0.25rem;
+  }
+  .dev-info p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+  .dev-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 20px;
+    color: var(--neon);
+    margin: 4px 4px 4px 0;
+  }
+
+  /* ===================== AI LIST PAGE ===================== */
+  .ai-search-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .ai-search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .ai-search-input:focus { border-color: rgba(0,245,255,0.5); }
+  .ai-search-input::placeholder { color: var(--muted); }
+
+  .ai-filter-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(0,245,255,0.08);
+    border-color: rgba(0,245,255,0.3);
+    color: var(--neon);
+  }
+
+  .ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .ai-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    animation: cardAppear 0.4s ease both;
+  }
+  @keyframes cardAppear {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .ai-card:hover {
+    border-color: rgba(0,245,255,0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0,245,255,0.08);
+  }
+  .ai-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(0,245,255,0.04) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ai-card:hover::after { opacity: 1; }
+
+  .ai-card-header {
+    display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;
+  }
+  .ai-logo {
+    width: 48px; height: 48px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .ai-card-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--text); margin-bottom: 3px;
+  }
+  .ai-card-maker { font-size: 0.8rem; color: var(--muted); }
+  .ai-category-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-family: 'Share Tech Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+  }
+  .ai-card-desc {
+    font-size: 0.9rem; color: var(--muted); line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ai-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1rem; padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .ai-card-rating { font-size: 0.85rem; color: #fbbf24; }
+  .view-more-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--neon);
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 4px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .view-more-btn:hover { background: rgba(0,245,255,0.15); }
+
+  /* ===================== MODAL ===================== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(2,8,18,0.9);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.open { display: flex; animation: fadeInPage 0.3s ease; }
+  .modal-box {
+    background: var(--bg2);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2.5rem;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--neon); font-size: 1.2rem;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(0,245,255,0.2); }
+  .modal-header { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .modal-logo {
+    width: 72px; height: 72px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; border: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .modal-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem; font-weight: 900;
+    color: var(--neon); margin-bottom: 4px;
+  }
+  .modal-maker { color: var(--muted); font-size: 1rem; }
+  .modal-section { margin-bottom: 1.5rem; }
+  .modal-section-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem; color: var(--neon); opacity: 0.7;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .modal-section-body { color: var(--text); line-height: 1.8; font-size: 0.95rem; }
+  .modal-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .modal-tag {
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,245,255,0.2);
+    color: var(--neon);
+    background: rgba(0,245,255,0.05);
+  }
+  .modal-stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+  .modal-stat {
+    flex: 1; min-width: 100px;
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .modal-stat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--neon); display: block; margin-bottom: 4px;
+  }
+  .modal-stat-key { font-size: 0.75rem; color: var(--muted); }
+
+  /* ===================== CONTACT PAGE ===================== */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+  @media (max-width: 640px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-info h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem; color: var(--neon);
+    margin-bottom: 0.75rem;
+  }
+  .contact-info p { color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
+  .contact-detail {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-top: 1.25rem; color: var(--muted); font-size: 0.9rem;
+  }
+  .contact-detail-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .contact-form-group { margin-bottom: 1.25rem; }
+  .contact-label {
+    display: block;
+    font-size: 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--neon); opacity: 0.7;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .contact-input, .contact-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .contact-input:focus, .contact-textarea:focus { border-color: rgba(0,245,255,0.4); }
+  .contact-textarea { min-height: 120px; resize: vertical; }
+  .contact-submit {
+    width: 100%;
+    padding: 14px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(124,58,237,0.15));
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-shadow: 0 0 10px rgba(0,245,255,0.3);
+  }
+  .contact-submit:hover {
+    background: rgba(0,245,255,0.2);
+    box-shadow: 0 0 30px rgba(0,245,255,0.2);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid rgba(0,245,255,0.08);
+    color: var(--muted);
+    font-size: 0.85rem;
+    position: relative; z-index: 1;
+  }
+  footer span { color: var(--neon); }
+
+  /* Scanline effect */
+  .scanline {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,245,255,0.012) 0px,
+      rgba(0,245,255,0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none; z-index: 9999;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.2); border-radius: 3px; }
+
+  /* Robot eyes blink */
+  .eye-pupil { animation: blink 4s ease-in-out infinite; transform-origin: center; }
+  @keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  /* Arm wave */
+  .robot-arm-r { animation: armWave 2s ease-in-out infinite 0.5s; transform-origin: 142px 140px; }
+  @keyframes armWave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-18deg); }
+  }
+
+  /* Category colors */
+  .cat-llm { background: rgba(0,245,255,0.08); border-color: rgba(0,245,255,0.25); color: #00f5ff; }
+  .cat-image { background: rgba(240,171,252,0.08); border-color: rgba(240,171,252,0.25); color: #f0abfc; }
+  .cat-code { background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.25); color: #34d399; }
+  .cat-voice { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.25); color: #fbbf24; }
+  .cat-multi { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.25); color: #a78bfa; }
+  .cat-search { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.25); color: #f87171; }
+
+  /* Particle dots bg effect */
+  .grid-lines {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+<div id="stars"><canvas id="starCanvas"></canvas></div>
+<div class="grid-lines"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⬡ AI WORLD</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('about')">About</button>
+    <button class="nav-btn" onclick="showPage('ais')">AI Systems</button>
+    <button class="nav-btn" onclick="showPage('contact')">Contact</button>
+  </div>
+</nav>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <h1 class="hero-title">The Future<br>Is Artificial</h1>
+    <p class="hero-sub">Explore the world's most advanced AI systems — from language models to image generators. Your gateway to understanding machine intelligence.</p>
+
+    <!-- ROBOT -->
+    <div class="robot-container">
+      <svg class="robot-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- Glow filter -->
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow2"><feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0a1e3d"/>
+            <stop offset="100%" stop-color="#050f1e"/>
+          </linearGradient>
+          <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#00f5ff"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <!-- Antenna -->
+        <line x1="100" y1="20" x2="100" y2="42" stroke="#00f5ff" stroke-width="2" opacity="0.7" filter="url(#glow)"/>
+        <circle cx="100" cy="14" r="6" fill="#00f5ff" filter="url(#glow2)">
+          <animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Head -->
+        <rect x="60" y="42" width="80" height="70" rx="14" fill="url(#bodyGrad)" stroke="#00f5ff" stroke-width="1.2" stroke-opacity="0.5"/>
+        <!-- Eyes -->
+        <rect x="74" y="62" width="20" height="20" rx="4" fill="#001520" stroke="#00f5ff" stroke-width="0.8" filter="url(#glow)"/>
+        <rect x="106" y="62" width="20" height="20" rx="4" fill="#001520" stroke="#00f5ff" stroke-width="0.8" filter="url(#glow)"/>
+        <!-- Pupils -->
+        <rect class="eye-pupil" x="80" y="68" width="8" height="10" rx="2" fill="#00f5ff" filter="url(#glow2)"/>
+        <rect class="eye-pupil" x="112" y="68" width="8" height="10" rx="2" fill="#7c3aed" filter="url(#glow2)"/>
+        <!-- Mouth -->
+        <rect x="78" y="94" width="44" height="8" rx="4" fill="#001520" stroke="#00f5ff" stroke-width="0.8"/>
+        <rect x="82" y="96" width="8" height="4" rx="2" fill="#00f5ff" opacity="0.8"/>
+        <rect x="94" y="96" width="8" height="4" rx="2" fill="#7c3aed" opacity="0.8"/>
+        <rect x="106" y="96" width="8" height="4" rx="2" fill="#00f5ff" opacity="0.8"/>
+        <!-- Neck -->
+        <rect x="88" y="112" width="24" height="14" rx="4" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1"/>
+        <!-- Body -->
+        <rect x="50" y="126" width="100" height="90" rx="10" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1.2"/>
+        <rect x="52" y="128" width="96" height="86" rx="8" fill="none" stroke="#00f5ff" stroke-width="0.5" stroke-opacity="0.2"/>
+        <!-- Chest panel -->
+        <rect x="68" y="140" width="64" height="40" rx="6" fill="#001520" stroke="#00f5ff" stroke-width="0.7" stroke-opacity="0.5"/>
+        <!-- Chest lights -->
+        <circle cx="80" cy="153" r="5" fill="#00f5ff" filter="url(#glow2)">
+          <animate attributeName="opacity" values="1;0.4;1" dur="0.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="100" cy="153" r="5" fill="#7c3aed" filter="url(#glow2)">
+          <animate attributeName="opacity" values="0.4;1;0.4" dur="0.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="120" cy="153" r="5" fill="#f0abfc" filter="url(#glow2)">
+          <animate attributeName="opacity" values="1;0.4;1" dur="1.2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Progress bar -->
+        <rect x="74" y="165" width="52" height="5" rx="2.5" fill="#001520"/>
+        <rect x="74" y="165" width="36" height="5" rx="2.5" fill="url(#neonGrad)">
+          <animate attributeName="width" values="10;52;10" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <!-- Left arm -->
+        <rect x="22" y="130" width="26" height="70" rx="8" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1"/>
+        <rect x="26" y="192" width="18" height="16" rx="6" fill="#0a1628" stroke="#00f5ff" stroke-width="0.7" stroke-opacity="0.4"/>
+        <!-- Right arm -->
+        <g class="robot-arm-r">
+          <rect x="152" y="130" width="26" height="70" rx="8" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1"/>
+          <rect x="156" y="192" width="18" height="16" rx="6" fill="#0a1628" stroke="#00f5ff" stroke-width="0.7" stroke-opacity="0.4"/>
+        </g>
+        <!-- Legs -->
+        <rect x="65" y="218" width="28" height="42" rx="8" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1"/>
+        <rect x="107" y="218" width="28" height="42" rx="8" fill="url(#bodyGrad)" stroke="#1a3a5c" stroke-width="1"/>
+        <!-- Feet -->
+        <rect x="60" y="250" width="36" height="14" rx="6" fill="#0a1628" stroke="#00f5ff" stroke-width="0.7" stroke-opacity="0.3"/>
+        <rect x="104" y="250" width="36" height="14" rx="6" fill="#0a1628" stroke="#00f5ff" stroke-width="0.7" stroke-opacity="0.3"/>
+      </svg>
+      <div class="robot-glow"></div>
+    </div>
+
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('ais')">EXPLORE AI SYSTEMS</button>
+      <button class="btn-secondary" onclick="showPage('about')">ABOUT AI</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <span class="stat-num" id="cnt-ais">25</span>
+        <span class="stat-label">AI Systems</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">2025</span>
+        <span class="stat-label">Current Era</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Possibilities</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marquee -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marquee">
+      <span class="marquee-item">Claude</span><span class="marquee-item">GPT-4o</span><span class="marquee-item">Gemini</span><span class="marquee-item">Llama 3</span><span class="marquee-item">Midjourney</span><span class="marquee-item">DALL-E 3</span><span class="marquee-item">Stable Diffusion</span><span class="marquee-item">Copilot</span><span class="marquee-item">Grok</span><span class="marquee-item">Mistral</span><span class="marquee-item">Sora</span><span class="marquee-item">Perplexity</span><span class="marquee-item">Claude</span><span class="marquee-item">GPT-4o</span><span class="marquee-item">Gemini</span><span class="marquee-item">Llama 3</span><span class="marquee-item">Midjourney</span><span class="marquee-item">DALL-E 3</span><span class="marquee-item">Stable Diffusion</span><span class="marquee-item">Copilot</span><span class="marquee-item">Grok</span><span class="marquee-item">Mistral</span><span class="marquee-item">Sora</span><span class="marquee-item">Perplexity</span>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built with ❤️ by <span>Makbel Fentaw Eshetu</span> — AI Developer &amp; Web Developer &copy; 2025</p>
+  </footer>
+</div>
+
+<!-- ============ ABOUT PAGE ============ -->
+<div class="page" id="page-about">
+  <div class="section">
+    <h2 class="section-title">About AI</h2>
+    <div class="section-line"></div>
+    <p style="color:var(--muted);font-size:1.05rem;line-height:1.8;max-width:700px;">Artificial Intelligence (AI) refers to the simulation of human intelligence processes by computer systems. These processes include learning, reasoning, problem-solving, perception, and language understanding. AI has moved from science fiction to daily reality in just a few decades.</p>
+
+    <div class="about-grid" style="margin-top:2.5rem;">
+      <div class="about-card">
+        <div class="about-card-icon">🧠</div>
+        <div class="about-card-title">Machine Learning</div>
+        <div class="about-card-text">A subset of AI where systems learn from data, identifying patterns and making decisions with minimal human intervention. Algorithms improve automatically through experience.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🗣️</div>
+        <div class="about-card-title">Natural Language Processing</div>
+        <div class="about-card-text">NLP enables computers to understand, interpret, and generate human language. It powers chatbots, translators, sentiment analysis, and large language models.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">👁️</div>
+        <div class="about-card-title">Computer Vision</div>
+        <div class="about-card-text">Trains machines to interpret and understand visual data from the world. Used in facial recognition, medical imaging, autonomous vehicles, and image generation.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🤖</div>
+        <div class="about-card-title">Neural Networks</div>
+        <div class="about-card-text">Inspired by the human brain, these are layers of interconnected nodes that process information. Deep neural networks form the backbone of modern AI breakthroughs.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">⚡</div>
+        <div class="about-card-title">Generative AI</div>
+        <div class="about-card-text">Systems that can create new content — text, images, audio, code, and video — that resembles human-created output. GPT, DALL-E, and Stable Diffusion are prime examples.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🔮</div>
+        <div class="about-card-title">AGI & The Future</div>
+        <div class="about-card-text">Artificial General Intelligence (AGI) aims to build systems with human-level cognitive abilities across all domains. Many researchers believe it may arrive within this decade.</div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <h3 style="font-family:Orbitron,monospace;font-size:1.2rem;color:var(--neon);margin:3rem 0 1.5rem;">AI Timeline</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">1950</div>
+        <div class="timeline-event">The Turing Test</div>
+        <div class="timeline-desc">Alan Turing proposes a test of machine intelligence — if a machine can converse indistinguishably from a human, it is considered intelligent.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1956</div>
+        <div class="timeline-event">Birth of AI</div>
+        <div class="timeline-desc">The Dartmouth Conference coins the term "Artificial Intelligence." John McCarthy, Marvin Minsky, and others set the field's foundations.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1997</div>
+        <div class="timeline-event">Deep Blue Defeats Kasparov</div>
+        <div class="timeline-desc">IBM's Deep Blue becomes the first computer to defeat a reigning world chess champion, marking a milestone in AI capabilities.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2012</div>
+        <div class="timeline-event">Deep Learning Revolution</div>
+        <div class="timeline-desc">AlexNet wins ImageNet, proving deep neural networks can dramatically outperform traditional approaches. The modern AI era begins.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2017</div>
+        <div class="timeline-event">"Attention Is All You Need"</div>
+        <div class="timeline-desc">Google's transformer architecture is published, forming the foundation of GPT, BERT, and every major language model that followed.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2022</div>
+        <div class="timeline-event">ChatGPT Changes Everything</div>
+        <div class="timeline-desc">OpenAI's ChatGPT reaches 100 million users in 2 months, sparking a global AI revolution and bringing AI to mainstream consciousness.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2025</div>
+        <div class="timeline-event">The Age of AI Agents</div>
+        <div class="timeline-desc">AI systems now autonomously browse the web, write code, execute tasks, and collaborate — ushering in the era of agentic AI.</div>
+      </div>
+    </div>
+
+    <!-- Developer Card -->
+    <div class="dev-card">
+      <div class="dev-avatar">MF</div>
+      <div class="dev-info">
+        <h3>Makbel Fentaw Eshetu</h3>
+        <p>This website was designed and developed by Makbel Fentaw Eshetu, a passionate AI developer and web developer dedicated to making artificial intelligence accessible and understandable for everyone. Built with modern web technologies and a deep love for the future of AI.</p>
+        <div style="margin-top:0.75rem;">
+          <span class="dev-badge">AI Developer</span>
+          <span class="dev-badge">Web Developer</span>
+          <span class="dev-badge">ML Engineer</span>
+          <span class="dev-badge">Tech Enthusiast</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p>Built with ❤️ by <span>Makbel Fentaw Eshetu</span> — AI Developer &amp; Web Developer &copy; 2025</p>
+  </footer>
+</div>
+
+<!-- ============ AI SYSTEMS PAGE ============ -->
+<div class="page" id="page-ais">
+  <div class="section" style="max-width:1100px;">
+    <h2 class="section-title">AI Systems</h2>
+    <div class="section-line"></div>
+    <p style="color:var(--muted);margin-bottom:2rem;">Explore 25 of the world's most advanced AI systems. Click any card to learn more.</p>
+
+    <div class="ai-search-bar">
+      <input class="ai-search-input" id="aiSearch" placeholder="Search AI systems..." oninput="filterAIs()">
+      <div class="ai-filter-btns">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('LLM',this)">LLM</button>
+        <button class="filter-btn" onclick="setFilter('Image',this)">Image</button>
+        <button class="filter-btn" onclick="setFilter('Code',this)">Code</button>
+        <button class="filter-btn" onclick="setFilter('Voice',this)">Voice</button>
+        <button class="filter-btn" onclick="setFilter('Multimodal',this)">Multimodal</button>
+      </div>
+    </div>
+
+    <div class="ai-grid" id="aiGrid"></div>
+  </div>
+  <footer>
+    <p>Built with ❤️ by <span>Makbel Fentaw Eshetu</span> — AI Developer &amp; Web Developer &copy; 2025</p>
+  </footer>
+</div>
+
+<!-- ============ CONTACT PAGE ============ -->
+<div class="page" id="page-contact">
+  <div class="section">
+    <h2 class="section-title">Contact</h2>
+    <div class="section-line"></div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Get In Touch</h3>
+        <p>Have questions about AI? Want to collaborate? Reach out to Makbel Fentaw Eshetu, AI and web developer behind AI World.</p>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">📧</div>
+          <div><div style="color:var(--text);font-weight:600;">Email</div><div>makbel@aiworld.dev</div></div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">🌐</div>
+          <div><div style="color:var(--text);font-weight:600;">Website</div><div>www.aiworld.dev</div></div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">📍</div>
+          <div><div style="color:var(--text);font-weight:600;">Location</div><div>Ethiopia 🇪🇹</div></div>
+        </div>
+        <div style="margin-top:2rem;padding:1.5rem;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.1);border-radius:8px;">
+          <div style="font-family:Orbitron,monospace;font-size:0.9rem;color:var(--neon);margin-bottom:0.75rem;">About This Site</div>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.8;">AI World is an educational platform dedicated to making artificial intelligence understandable to everyone. Created with passion by Makbel Fentaw Eshetu — AI Developer &amp; Web Developer.</p>
+        </div>
+      </div>
+      <div>
+        <div class="contact-form-group">
+          <label class="contact-label">Your Name</label>
+          <input class="contact-input" type="text" placeholder="Enter your name">
+        </div>
+        <div class="contact-form-group">
+          <label class="contact-label">Email Address</label>
+          <input class="contact-input" type="email" placeholder="your@email.com">
+        </div>
+        <div class="contact-form-group">
+          <label class="contact-label">Subject</label>
+          <input class="contact-input" type="text" placeholder="What is this about?">
+        </div>
+        <div class="contact-form-group">
+          <label class="contact-label">Message</label>
+          <textarea class="contact-textarea" placeholder="Tell us about your interest in AI..."></textarea>
+        </div>
+        <button class="contact-submit" onclick="submitForm()">SEND MESSAGE ➤</button>
+        <div id="form-msg" style="display:none;margin-top:1rem;color:var(--neon);font-family:Share Tech Mono,monospace;font-size:0.85rem;text-align:center;">
+          ✓ Message sent! Makbel will respond soon.
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p>Built with ❤️ by <span>Makbel Fentaw Eshetu</span> — AI Developer &amp; Web Developer &copy; 2025</p>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ======= STARS =======
+(function(){
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for(let i=0;i<180;i++){
+    stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+0.3,s:Math.random()*0.5+0.1,o:Math.random()});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.o += Math.sin(Date.now()*0.001*s.s)*0.005;
+      const op = 0.2 + Math.abs(Math.sin(Date.now()*0.0008*s.s))*0.6;
+      ctx.beginPath();
+      ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(100,220,255,${op})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ======= NAVIGATION =======
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx = {home:0,about:1,ais:2,contact:3}[name];
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='ais') renderAIs();
+}
+
+// ======= AI DATA =======
+const AIs = [
+  {id:1,name:'Claude',maker:'Anthropic',logo:'🟠',cat:'LLM',color:'#ff6b35',bg:'#1a0e05',
+   short:'Advanced AI assistant focused on safety, helpfulness, and honesty.',
+   desc:'Claude is Anthropic\'s flagship AI assistant, designed with a focus on safety, interpretability, and honest behavior. It excels at nuanced reasoning, long-form writing, code generation, and complex analysis. Claude\'s Constitutional AI training makes it uniquely aligned with human values, minimizing harmful outputs while maximizing helpfulness. It supports multi-turn conversations, document analysis, and can handle up to 200K tokens of context.',
+   year:'2023',rating:'⭐⭐⭐⭐⭐',access:'claude.ai',
+   strengths:['Constitutional AI safety','Long context (200K tokens)','Nuanced reasoning','Honest & transparent','Code & analysis'],
+   uses:['Writing & editing','Code review','Research analysis','Document processing','Customer support'],
+   stats:{params:'Unknown',context:'200K tokens',type:'Transformer LLM',modalities:'Text + Vision'}},
+
+  {id:2,name:'GPT-4o',maker:'OpenAI',logo:'🟢',cat:'Multimodal',color:'#10a37f',bg:'#051a12',
+   short:'OpenAI\'s most capable multimodal model processing text, image, and audio.',
+   desc:'GPT-4o ("o" for omni) is OpenAI\'s flagship model that seamlessly handles text, images, and audio in real time. It achieves GPT-4 level intelligence at 2x faster speeds. The model can see and describe images, read text in photos, analyze charts, and respond in over 50 languages. Its audio capabilities allow real-time voice conversations with emotion understanding. GPT-4o is the backbone of ChatGPT Plus and the API.',
+   year:'2024',rating:'⭐⭐⭐⭐⭐',access:'chat.openai.com',
+   strengths:['Omni modality (text/image/audio)','Real-time voice','50+ languages','Fast response','Image understanding'],
+   uses:['Chatbot','Code generation','Image analysis','Voice assistant','Translation'],
+   stats:{params:'~1.8T (MoE)',context:'128K tokens',type:'Multimodal Transformer',modalities:'Text + Image + Audio'}},
+
+  {id:3,name:'Gemini Ultra',maker:'Google DeepMind',logo:'🔵',cat:'Multimodal',color:'#4285f4',bg:'#050a1a',
+   short:'Google\'s most powerful AI model, natively multimodal from the ground up.',
+   desc:'Gemini is Google DeepMind\'s family of natively multimodal AI models. Gemini Ultra — its most powerful version — outperformed GPT-4 on 30 of 32 benchmarks at launch. Unlike models retrofitted for multimodality, Gemini was trained on text, images, audio, video, and code from the beginning. Gemini 1.5 Pro features a groundbreaking 1 million token context window, enabling analysis of entire codebases, books, or hour-long videos.',
+   year:'2023',rating:'⭐⭐⭐⭐⭐',access:'gemini.google.com',
+   strengths:['1M token context','Native multimodality','Google Search integration','Video understanding','Strong reasoning'],
+   uses:['Research','Code development','Video analysis','Document Q&A','Scientific reasoning'],
+   stats:{params:'Unknown',context:'1M tokens',type:'Multimodal Transformer',modalities:'Text + Image + Audio + Video + Code'}},
+
+  {id:4,name:'Llama 3',maker:'Meta AI',logo:'🦙',cat:'LLM',color:'#0668e1',bg:'#050a1a',
+   short:'Meta\'s open-source large language model available for anyone to run locally.',
+   desc:'Llama 3 is Meta\'s open-source LLM series, available in 8B and 70B parameter sizes, with a 405B model also available. What makes Llama 3 groundbreaking is its open weights — anyone can download, fine-tune, and deploy it. It matches or exceeds GPT-3.5 on many benchmarks despite being freely available. Llama 3 uses Grouped Query Attention (GQA) for efficiency and a 128K vocabulary tokenizer. It has become the foundation for thousands of derivative models.',
+   year:'2024',rating:'⭐⭐⭐⭐½',access:'llama.meta.com',
+   strengths:['Open source & free','Self-hostable','Fine-tunable','128K vocabulary','Strong coding'],
+   uses:['Local deployment','Research','Fine-tuning','Privacy-focused apps','Education'],
+   stats:{params:'8B/70B/405B',context:'8K tokens',type:'Decoder-only Transformer',modalities:'Text'}},
+
+  {id:5,name:'Midjourney',maker:'Midjourney Inc.',logo:'🎨',cat:'Image',color:'#9333ea',bg:'#12051a',
+   short:'The world\'s most popular AI image generator, known for stunning artistic quality.',
+   desc:'Midjourney is an AI image generation service that produces exceptionally high-quality, artistic images from text prompts. Operating through Discord, it\'s renowned for its distinctive aesthetic quality — images have a painterly, cinematic feel that sets them apart. Midjourney v6 introduced prompt understanding, character consistency, and photorealistic capabilities. With over 16 million users, it\'s the dominant platform for AI art creation, used by concept artists, designers, and creators worldwide.',
+   year:'2022',rating:'⭐⭐⭐⭐⭐',access:'midjourney.com',
+   strengths:['Exceptional image quality','Artistic style','Character consistency','Photorealism','Active community'],
+   uses:['Concept art','Illustration','Marketing assets','Game design','Creative exploration'],
+   stats:{params:'Unknown',context:'N/A',type:'Diffusion Model',modalities:'Text → Image'}},
+
+  {id:6,name:'DALL-E 3',maker:'OpenAI',logo:'🖼️',cat:'Image',color:'#f59e0b',bg:'#1a0f00',
+   short:'OpenAI\'s image model with superior prompt following, integrated with ChatGPT.',
+   desc:'DALL-E 3 represents a major leap in text-to-image generation, dramatically improving prompt adherence — it actually draws what you describe. Unlike predecessors that would ignore parts of complex prompts, DALL-E 3 handles intricate details, text within images, and nuanced scenarios. It\'s deeply integrated with ChatGPT, allowing you to refine images through conversation. Safety filters are robust, making it suitable for professional and educational use. Available via ChatGPT Plus and API.',
+   year:'2023',rating:'⭐⭐⭐⭐½',access:'openai.com/dall-e-3',
+   strengths:['Superior prompt following','Text in images','ChatGPT integration','Safety features','High resolution'],
+   uses:['Marketing visuals','Educational content','Product mockups','Storytelling','Prototyping'],
+   stats:{params:'Unknown',context:'N/A',type:'Diffusion + Transformer',modalities:'Text → Image'}},
+
+  {id:7,name:'Stable Diffusion 3',maker:'Stability AI',logo:'🌀',cat:'Image',color:'#06b6d4',bg:'#001520',
+   short:'The leading open-source image generation model that runs on your own hardware.',
+   desc:'Stable Diffusion 3 is Stability AI\'s latest open-source image generation model, using a Multimodal Diffusion Transformer (MMDiT) architecture. It dramatically improves text rendering within images, prompt adherence, and overall image quality. Unlike Midjourney, it can be run locally on consumer GPUs with 8GB VRAM. The open-source nature has spawned an enormous ecosystem of fine-tuned models, ControlNet extensions, and creative tools. SD3 Medium (2B params) can run on laptops.',
+   year:'2024',rating:'⭐⭐⭐⭐½',access:'stability.ai',
+   strengths:['Open source','Local deployment','Massive ecosystem','Fine-tunable','Text rendering'],
+   uses:['Local art generation','Commercial projects','Research','Fine-tuning','ControlNet workflows'],
+   stats:{params:'2B (Medium)',context:'N/A',type:'Multimodal Diffusion Transformer',modalities:'Text → Image'}},
+
+  {id:8,name:'GitHub Copilot',maker:'GitHub / OpenAI',logo:'💻',cat:'Code',color:'#f0f6ff',bg:'#0a0a0f',
+   short:'The world\'s most-used AI coding assistant, integrated into your IDE.',
+   desc:'GitHub Copilot is an AI pair programmer that suggests code and entire functions in real time as you type. It\'s trained on billions of lines of public code and uses OpenAI Codex (GPT-4 based). Copilot X expanded capabilities to include a chat interface, pull request descriptions, code explanations, and terminal commands. It supports 40+ programming languages and integrates with VS Code, JetBrains IDEs, Neovim, and more. Over 1 million developers use it daily.',
+   year:'2021',rating:'⭐⭐⭐⭐⭐',access:'github.com/features/copilot',
+   strengths:['Real-time code completion','40+ languages','IDE integration','Pull request help','Terminal commands'],
+   uses:['Code completion','Bug fixing','Code explanation','Test generation','Documentation'],
+   stats:{params:'Unknown (GPT-4 based)',context:'8K tokens',type:'Codex/GPT-4 Transformer',modalities:'Code + Text'}},
+
+  {id:9,name:'Grok',maker:'xAI (Elon Musk)',logo:'𝕏',cat:'LLM',color:'#e7e7e7',bg:'#0f0f0f',
+   short:'xAI\'s conversational AI with real-time X (Twitter) data access and wit.',
+   desc:'Grok is xAI\'s AI assistant, uniquely integrated with the X (Twitter) platform for real-time information access. Unlike other LLMs limited by training cutoffs, Grok can answer questions about current events via X. It\'s designed with a personality — witty, edgy, and willing to answer questions others might dodge. Grok 2 features multimodal capabilities and competitive benchmark scores. It\'s available to X Premium+ subscribers, positioning it as an AI for the social media generation.',
+   year:'2023',rating:'⭐⭐⭐⭐',access:'x.com/grok',
+   strengths:['Real-time X data','Witty personality','Fewer restrictions','Current events','Multimodal (Grok 2)'],
+   uses:['Current events Q&A','Social media context','Opinion pieces','Entertainment','Research'],
+   stats:{params:'Unknown',context:'128K tokens',type:'Transformer LLM',modalities:'Text + Image'}},
+
+  {id:10,name:'Mistral Large',maker:'Mistral AI',logo:'🌪️',cat:'LLM',color:'#ff7043',bg:'#1a0500',
+   short:'Europe\'s leading LLM — efficient, multilingual, and commercially licensed.',
+   desc:'Mistral AI is a French startup that produced some of the most efficient LLMs in the world. Mistral Large matches GPT-4 on many benchmarks while being significantly more efficient. Their open-source Mixtral 8x7B model introduced Mixture of Experts (MoE) architecture to the open-source community, achieving GPT-3.5 performance with far fewer active parameters. Mistral models excel at multilingual tasks (especially European languages), coding, and instruction following.',
+   year:'2023',rating:'⭐⭐⭐⭐½',access:'mistral.ai',
+   strengths:['European languages','MoE efficiency','Open-source roots','Function calling','Fast inference'],
+   uses:['Multilingual apps','European business','Code assistance','RAG pipelines','Edge deployment'],
+   stats:{params:'7B-123B',context:'32K tokens',type:'MoE Transformer',modalities:'Text + Code'}},
+
+  {id:11,name:'Sora',maker:'OpenAI',logo:'🎬',cat:'Multimodal',color:'#8b5cf6',bg:'#0f0520',
+   short:'OpenAI\'s revolutionary text-to-video model generating 1080p, 60-second videos.',
+   desc:'Sora is OpenAI\'s groundbreaking text-to-video generation model that shocked the world in early 2024. It can generate high-quality, realistic videos up to 60 seconds long at 1080p resolution from text prompts alone. Sora uses a diffusion transformer trained on massive video datasets. It understands physics, camera movements, and temporal consistency in ways previous video AI couldn\'t. Sora marks the beginning of AI-generated cinema and will transform content creation, advertising, and filmmaking.',
+   year:'2024',rating:'⭐⭐⭐⭐⭐',access:'openai.com/sora',
+   strengths:['60-second videos','1080p quality','Physics understanding','Camera control','Temporal consistency'],
+   uses:['Marketing videos','Film prototyping','Educational content','Creative exploration','Advertising'],
+   stats:{params:'Unknown',context:'N/A',type:'Diffusion Transformer',modalities:'Text → Video'}},
+
+  {id:12,name:'Perplexity AI',maker:'Perplexity',logo:'🔍',cat:'LLM',color:'#20b2aa',bg:'#001515',
+   short:'AI-powered search engine that answers questions with cited, real-time sources.',
+   desc:'Perplexity AI is the "answer engine" — it combines LLM capabilities with real-time web search, providing cited answers to queries. Unlike ChatGPT, every answer includes source citations so users can verify information. Perplexity Pro uses GPT-4, Claude, and its own models. Features include image generation, file analysis, and Spaces for topic-organized research. It\'s become a popular alternative to Google for knowledge workers who want AI-summarized, source-backed answers.',
+   year:'2022',rating:'⭐⭐⭐⭐½',access:'perplexity.ai',
+   strengths:['Real-time web search','Source citations','Multiple LLMs','File upload','Research Spaces'],
+   uses:['Research & fact-checking','News summarization','Academic research','Competitive intelligence','Study aid'],
+   stats:{params:'Various (GPT-4/Claude/Own)',context:'N/A',type:'Search + LLM Hybrid',modalities:'Text + Image + Web'}},
+
+  {id:13,name:'Microsoft Copilot',maker:'Microsoft',logo:'🪟',cat:'Multimodal',color:'#0078d4',bg:'#00050f',
+   short:'Microsoft\'s AI assistant embedded across Windows, Office, and Bing.',
+   desc:'Microsoft Copilot is the brand unifying Microsoft\'s AI offerings powered by GPT-4 and DALL-E 3. It\'s embedded in Windows 11, Microsoft 365 (Word, Excel, PowerPoint, Outlook, Teams), Bing search, and Edge browser. Copilot in Excel can analyze data and generate charts. Copilot in Word drafts and edits documents. In Teams, it summarizes meetings in real time. Microsoft has invested $13B in OpenAI and is rapidly making Copilot the center of their software ecosystem.',
+   year:'2023',rating:'⭐⭐⭐⭐',access:'copilot.microsoft.com',
+   strengths:['Office 365 integration','Windows embedded','Bing search','Image generation','Enterprise security'],
+   uses:['Document writing','Data analysis','Meeting summaries','Email drafting','Presentation creation'],
+   stats:{params:'GPT-4 based',context:'128K tokens',type:'GPT-4 + Integrations',modalities:'Text + Image + Code'}},
+
+  {id:14,name:'ElevenLabs',maker:'ElevenLabs',logo:'🎙️',cat:'Voice',color:'#ff4757',bg:'#1a0003',
+   short:'The most realistic AI voice generation platform for cloning and TTS.',
+   desc:'ElevenLabs is the gold standard in AI voice synthesis and cloning. It can clone any voice from just a minute of audio with stunning realism. The platform offers text-to-speech in 29 languages, voice design, audiobook generation, and a Projects feature for long-form content. ElevenLabs voices are indistinguishable from human voices in many cases. Used by podcasters, game developers, filmmakers, and publishers, it has transformed voice-over production and accessibility tools.',
+   year:'2022',rating:'⭐⭐⭐⭐⭐',access:'elevenlabs.io',
+   strengths:['Ultra-realistic voice','Voice cloning','29 languages','Emotion control','Long-form audio'],
+   uses:['Audiobooks','Podcasts','Game characters','Accessibility tools','Video narration'],
+   stats:{params:'Unknown',context:'N/A',type:'Neural TTS',modalities:'Text → Audio'}},
+
+  {id:15,name:'Runway Gen-3',maker:'Runway',logo:'🎥',cat:'Multimodal',color:'#00ff88',bg:'#001a0a',
+   short:'Professional-grade AI video generation and editing for creators.',
+   desc:'Runway is a creative AI company building tools for video generation and editing. Gen-3 Alpha is their most advanced model, generating high-quality, stylistically consistent videos from text or image inputs. Runway also offers AI Magic Tools: background removal, inpainting, motion capture, audio-to-video, and more — all in a browser-based editor. Used by major film studios and indie creators alike, Runway is the professional-grade toolkit for AI-augmented video production.',
+   year:'2023',rating:'⭐⭐⭐⭐½',access:'runwayml.com',
+   strengths:['Professional quality','Text & image to video','Motion control','Editing suite','Style consistency'],
+   uses:['Film production','Music videos','Advertising','Social content','Visual effects'],
+   stats:{params:'Unknown',context:'N/A',type:'Diffusion Video Model',modalities:'Text + Image → Video'}},
+
+  {id:16,name:'Whisper',maker:'OpenAI',logo:'👂',cat:'Voice',color:'#34d399',bg:'#001a0f',
+   short:'Open-source speech recognition model that transcribes audio in 99 languages.',
+   desc:'Whisper is OpenAI\'s open-source automatic speech recognition (ASR) model that transcribes and translates audio to text across 99 languages. Trained on 680,000 hours of multilingual web audio, it\'s highly robust to accents, background noise, and technical vocabulary. Available in multiple sizes from Tiny (39M params) to Large-v3 (1.5B params), it can run locally on any modern computer. Whisper has become the foundation of countless transcription services, meeting tools, and accessibility applications.',
+   year:'2022',rating:'⭐⭐⭐⭐⭐',access:'openai.com/research/whisper',
+   strengths:['99 languages','Noise robust','Open source','Local deployment','Translation'],
+   uses:['Meeting transcription','Subtitle generation','Voice interfaces','Accessibility','Podcast transcripts'],
+   stats:{params:'39M–1.5B',context:'30s audio',type:'Encoder-Decoder Transformer',modalities:'Audio → Text'}},
+
+  {id:17,name:'DeepSeek V3',maker:'DeepSeek (China)',logo:'🐋',cat:'LLM',color:'#3b82f6',bg:'#05080f',
+   short:'China\'s frontier open-source LLM matching GPT-4 at a fraction of the cost.',
+   desc:'DeepSeek V3 shocked the AI world in late 2024 as a Chinese open-source model matching or exceeding GPT-4o on many benchmarks — trained for just $6M, a fraction of competitors. It uses a 671B parameter Mixture of Experts architecture, with only 37B active params per token. DeepSeek achieved state-of-the-art on MATH, HumanEval, and MMLU benchmarks. Its R1 reasoning model rivals OpenAI o1. The release demonstrated that frontier AI development isn\'t limited to US labs.',
+   year:'2024',rating:'⭐⭐⭐⭐⭐',access:'deepseek.com',
+   strengths:['Open source','GPT-4 level quality','Cheap training','Strong math/code','MoE efficiency'],
+   uses:['Coding','Mathematical reasoning','Research','Cost-effective API','Local deployment'],
+   stats:{params:'671B (MoE, 37B active)',context:'64K tokens',type:'MoE Transformer',modalities:'Text + Code'}},
+
+  {id:18,name:'Adobe Firefly',maker:'Adobe',logo:'🔥',cat:'Image',color:'#ff0000',bg:'#1a0000',
+   short:'Adobe\'s commercially safe AI image generator built for creative professionals.',
+   desc:'Adobe Firefly is Adobe\'s suite of generative AI tools designed specifically for creative professionals. Unlike other generators, Firefly is trained exclusively on licensed Adobe Stock images, openly licensed content, and public domain works — making it commercially safe to use. It\'s deeply integrated into Photoshop (Generative Fill), Illustrator, and Express. Features include Text to Image, Generative Fill for inpainting, Text Effects, and Recolor. Firefly respects creator rights with content credentials.',
+   year:'2023',rating:'⭐⭐⭐⭐',access:'firefly.adobe.com',
+   strengths:['Commercially safe','Photoshop integration','Content credentials','Generative Fill','Professional quality'],
+   uses:['Commercial design','Photo editing','Marketing assets','Illustration','Brand content'],
+   stats:{params:'Unknown',context:'N/A',type:'Diffusion Model',modalities:'Text → Image, Image editing'}},
+
+  {id:19,name:'Gemma 2',maker:'Google',logo:'💎',cat:'LLM',color:'#34a853',bg:'#001a08',
+   short:'Google\'s open-source lightweight LLMs that punch above their weight class.',
+   desc:'Gemma 2 is Google\'s family of open-source lightweight language models (2B, 9B, 27B) built on the same research as Gemini. Despite their small size, Gemma 2 models outperform models twice their size on key benchmarks. They use novel architectures including interleaved local-global attention and grouped query attention. Gemma 2 can run on a standard laptop or smartphone, making powerful AI accessible without cloud infrastructure. They\'re particularly strong for fine-tuning and on-device deployment.',
+   year:'2024',rating:'⭐⭐⭐⭐',access:'ai.google.dev/gemma',
+   strengths:['Runs on device','Open weights','Strong benchmarks','Fine-tunable','Google quality'],
+   uses:['On-device AI','Edge applications','Research','Privacy-first apps','Educational tools'],
+   stats:{params:'2B/9B/27B',context:'8K tokens',type:'Decoder Transformer',modalities:'Text'}},
+
+  {id:20,name:'Cohere Command R+',maker:'Cohere',logo:'🔗',cat:'LLM',color:'#6366f1',bg:'#05040f',
+   short:'Enterprise RAG-optimized LLM with the world\'s best retrieval augmentation.',
+   desc:'Cohere Command R+ is purpose-built for enterprise Retrieval Augmented Generation (RAG) and tool use. It can search across 10+ documents simultaneously, cite sources inline, and handle complex multi-step workflows. With 104B parameters and support for 10 languages, it\'s the go-to choice for building enterprise knowledge management, customer support, and document analysis systems. Cohere\'s focus on business use cases means robust API reliability, on-premises deployment options, and enterprise SLAs.',
+   year:'2024',rating:'⭐⭐⭐⭐',access:'cohere.com',
+   strengths:['Enterprise RAG','Tool use','10 languages','Source citation','On-premises option'],
+   uses:['Enterprise search','Document analysis','Customer support bots','Legal research','Knowledge bases'],
+   stats:{params:'104B',context:'128K tokens',type:'Command Transformer',modalities:'Text'}},
+
+  {id:21,name:'Phi-3',maker:'Microsoft Research',logo:'Φ',cat:'LLM',color:'#00bcd4',bg:'#001518',
+   short:'Microsoft\'s tiny but mighty "small language model" that runs on phones.',
+   desc:'Phi-3 is Microsoft Research\'s series of small language models (SLMs) that achieve remarkable performance at minimal size. Phi-3-mini (3.8B parameters) rivals models 10x its size on reasoning benchmarks. The secret is training on extremely high-quality data — "textbook quality" synthetic data carefully curated for dense knowledge. Phi-3-mini runs on a smartphone with 4GB RAM, enabling fully on-device AI with no cloud dependency. It represents a new approach: quality over quantity in training data.',
+   year:'2024',rating:'⭐⭐⭐⭐',access:'azure.microsoft.com/phi',
+   strengths:['Runs on smartphone','High quality data','Strong reasoning','On-device privacy','Low cost'],
+   uses:['Mobile AI','Edge computing','Offline assistants','IoT devices','Low-latency apps'],
+   stats:{params:'3.8B/7B/14B',context:'128K tokens',type:'Decoder Transformer',modalities:'Text + Code'}},
+
+  {id:22,name:'Kling AI',maker:'Kuaishou',logo:'🎭',cat:'Multimodal',color:'#ff6699',bg:'#1a000d',
+   short:'China\'s best AI video generator with hyper-realistic motion and physics.',
+   desc:'Kling AI by Kuaishou (Chinese short video giant) is among the world\'s best text-to-video and image-to-video generators. It produces remarkably realistic human movement, facial expressions, and physical simulations. Kling 1.5 introduced a 2-minute video limit, advanced motion control, and professional mode. It\'s particularly impressive with complex body movements like dancing, sports, and crowd scenes. Kling offers a free tier generous enough for experimentation, with professional tiers for creators.',
+   year:'2024',rating:'⭐⭐⭐⭐½',access:'klingai.com',
+   strengths:['Realistic human motion','2-minute videos','Physical simulation','Image to video','Affordable pricing'],
+   uses:['Music videos','Short films','Social content','Dance videos','Product demos'],
+   stats:{params:'Unknown',context:'N/A',type:'Video Diffusion Model',modalities:'Text + Image → Video'}},
+
+  {id:23,name:'Pika 2.0',maker:'Pika Labs',logo:'⚡',cat:'Multimodal',color:'#ffd700',bg:'#1a1200',
+   short:'AI video generation platform with unique scene modification and effects.',
+   desc:'Pika is an AI video generation platform focused on creative control and scene modification. Pika 2.0 introduced "Pikaffects" — physics-based video effects like exploding objects, melting materials, squishing, and deflating that can be applied to any video or image. The Modify Region feature allows targeted in-video editing similar to Photoshop\'s inpainting. Pika\'s scene editor lets you add elements to existing videos, change backgrounds, and extend footage. It excels at short, punchy creative content.',
+   year:'2024',rating:'⭐⭐⭐⭐',access:'pika.art',
+   strengths:['Pikaffects physics','Scene modification','Creative effects','Image to video','Easy interface'],
+   uses:['Creative shorts','Social media content','Visual effects','Product videos','Entertainment'],
+   stats:{params:'Unknown',context:'N/A',type:'Video Diffusion',modalities:'Text + Image → Video'}},
+
+  {id:24,name:'Qwen 2.5',maker:'Alibaba Cloud',logo:'☁️',cat:'LLM',color:'#ff6a00',bg:'#1a0800',
+   short:'Alibaba\'s frontier open LLM family with exceptional multilingual and coding ability.',
+   desc:'Qwen 2.5 (Tongyi Qianwen) is Alibaba Cloud\'s flagship open-source LLM family, ranging from 0.5B to 72B parameters. Qwen 2.5-72B rivals GPT-4o on coding and mathematical benchmarks, while its 7B model is competitive with much larger models. The family includes specialized versions: Qwen2.5-Coder for programming, Qwen2.5-Math for mathematics, and Qwen-VL for vision. Qwen excels at Chinese-English multilingual tasks and has one of the largest open-source vocabularies at 150K tokens.',
+   year:'2024',rating:'⭐⭐⭐⭐⭐',access:'qwen.aliyun.com',
+   strengths:['Chinese-English bilingual','150K vocabulary','Specialized variants','Strong math/code','Open weights'],
+   uses:['Multilingual apps','Chinese market','Mathematical AI','Code generation','RAG pipelines'],
+   stats:{params:'0.5B–72B',context:'128K tokens',type:'Decoder Transformer',modalities:'Text + Code + Image (VL)'}},
+
+  {id:25,name:'Inflection Pi',maker:'Inflection AI',logo:'π',cat:'LLM',color:'#c084fc',bg:'#12051a',
+   short:'Pi (Personal Intelligence) — the emotionally intelligent, always-available AI companion.',
+   desc:'Pi is Inflection AI\'s personal AI companion designed for warm, empathetic conversation. Unlike task-focused AI, Pi is built for ongoing personal relationships — it remembers context across conversations and asks thoughtful follow-up questions. Pi\'s training prioritizes emotional intelligence, kindness, and supportive responses. Inflection\'s Inflection-2.5 model was competitive with GPT-4 on many benchmarks while being trained on less compute. Pi is particularly popular for people seeking a non-judgmental thinking partner and mental wellness support.',
+   year:'2023',rating:'⭐⭐⭐⭐',access:'pi.ai',
+   strengths:['Emotional intelligence','Persistent memory','Empathetic responses','Personal relationship','Mental wellness'],
+   uses:['Personal companion','Mental health support','Creative thinking','Journaling partner','Emotional processing'],
+   stats:{params:'Unknown (Inflection-2.5)',context:'Long-term memory',type:'Transformer LLM',modalities:'Text + Voice'}}
+];
+
+let currentFilter = 'all';
+let aiRendered = false;
+
+function renderAIs(){
+  if(aiRendered) { filterAIs(); return; }
+  aiRendered = true;
+  const grid = document.getElementById('aiGrid');
+  grid.innerHTML = '';
+  AIs.forEach((ai, i) => {
+    const catClass = {LLM:'cat-llm',Image:'cat-image',Code:'cat-code',Voice:'cat-voice',Multimodal:'cat-multi',Search:'cat-search'}[ai.cat] || 'cat-llm';
+    const card = document.createElement('div');
+    card.className = 'ai-card';
+    card.style.animationDelay = (i*0.04)+'s';
+    card.dataset.cat = ai.cat;
+    card.dataset.name = ai.name.toLowerCase();
+    card.innerHTML = `
+      <div class="ai-card-header">
+        <div class="ai-logo" style="background:${ai.bg};border-color:${ai.color}22;">${ai.logo}</div>
+        <div>
+          <div class="ai-card-name">${ai.name}</div>
+          <div class="ai-card-maker">${ai.maker}</div>
+        </div>
+      </div>
+      <span class="ai-category-badge ${catClass}">${ai.cat}</span>
+      <div class="ai-card-desc">${ai.short}</div>
+      <div class="ai-card-footer">
+        <span class="ai-card-rating">${ai.rating}</span>
+        <button class="view-more-btn" onclick="openModal(${ai.id})">View Details →</button>
+      </div>`;
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+      card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+    });
+    card.addEventListener('click', () => openModal(ai.id));
+    grid.appendChild(card);
+  });
+}
+
+function filterAIs(){
+  const q = document.getElementById('aiSearch').value.toLowerCase();
+  document.querySelectorAll('.ai-card').forEach(c=>{
+    const matchCat = currentFilter==='all' || c.dataset.cat===currentFilter;
+    const matchSearch = c.dataset.name.includes(q) || c.querySelector('.ai-card-desc').textContent.toLowerCase().includes(q) || c.querySelector('.ai-card-maker').textContent.toLowerCase().includes(q);
+    c.style.display = (matchCat && matchSearch) ? '' : 'none';
+  });
+}
+
+function setFilter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filterAIs();
+}
+
+function openModal(id){
+  const ai = AIs.find(a=>a.id===id);
+  if(!ai) return;
+  const catClass = {LLM:'cat-llm',Image:'cat-image',Code:'cat-code',Voice:'cat-voice',Multimodal:'cat-multi',Search:'cat-search'}[ai.cat] || 'cat-llm';
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-logo" style="background:${ai.bg};border-color:${ai.color}33;font-size:2.5rem;">${ai.logo}</div>
+      <div>
+        <div class="modal-name">${ai.name}</div>
+        <div class="modal-maker">${ai.maker} &bull; ${ai.year}</div>
+        <span class="ai-category-badge ${catClass}" style="margin-top:6px;display:inline-block;">${ai.cat}</span>
+        <span style="margin-left:6px;font-size:1rem;">${ai.rating}</span>
+      </div>
+    </div>
+    <div class="modal-stat-row">
+      <div class="modal-stat"><span class="modal-stat-val">${ai.stats.params}</span><span class="modal-stat-key">Parameters</span></div>
+      <div class="modal-stat"><span class="modal-stat-val" style="font-size:0.85rem;">${ai.stats.context}</span><span class="modal-stat-key">Context Window</span></div>
+      <div class="modal-stat"><span class="modal-stat-val" style="font-size:0.75rem;">${ai.stats.type}</span><span class="modal-stat-key">Architecture</span></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Overview</div>
+      <div class="modal-section-body">${ai.desc}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Key Strengths</div>
+      <div class="modal-tags">${ai.strengths.map(s=>`<span class="modal-tag">${s}</span>`).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Primary Use Cases</div>
+      <div class="modal-tags">${ai.uses.map(u=>`<span class="modal-tag" style="border-color:rgba(124,58,237,0.3);color:#a78bfa;background:rgba(124,58,237,0.05);">${u}</span>`).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Modalities</div>
+      <div class="modal-section-body" style="color:var(--muted);">${ai.stats.modalities}</div>
+    </div>
+    <div style="margin-top:1.5rem;padding:1rem;background:rgba(0,245,255,0.04);border-radius:8px;border:1px solid rgba(0,245,255,0.1);">
+      <span style="font-size:0.8rem;color:var(--muted);">Access at: </span>
+      <span style="color:var(--neon);font-family:Share Tech Mono,monospace;font-size:0.85rem;">${ai.access}</span>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e){
+  if(!e || e.target===document.getElementById('modal') || e.currentTarget.tagName==='BUTTON'){
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+function submitForm(){
+  document.getElementById('form-msg').style.display = 'block';
+  setTimeout(()=>{ document.getElementById('form-msg').style.display='none'; }, 4000);
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal({target:document.getElementById('modal')}); });
+</script>
+</body>
+</html>
+
+
